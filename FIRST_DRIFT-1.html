@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRST DRIFT</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #12121a;
+    --card: #1a1a26;
+    --accent: #e63946;
+    --accent2: #ff6b35;
+    --text: #f0f0f5;
+    --muted: #8888a0;
+    --border: #2a2a3a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a0a12 0%, #0a0a0f 70%);
+  }
+  .login-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(230,57,70,0.15);
+  }
+  .logo {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .tagline { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+  .login-box input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 16px;
+    outline: none;
+  }
+  .login-box input:focus { border-color: var(--accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(230,57,70,0.4); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-danger { background: #c0392b; color: white; }
+  .btn-sm { padding: 8px 14px; font-size: 0.85rem; width: auto; }
+  .error-msg { color: var(--accent); font-size: 0.9rem; margin-top: 10px; min-height: 20px; }
+
+  #mainApp { display: none; min-height: 100vh; }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header-logo {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  nav button:hover, nav button.active {
+    color: var(--text);
+    background: var(--card);
+    border-color: var(--border);
+  }
+  nav button.active { border-color: var(--accent); color: var(--accent); }
+  .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .user-badge {
+    background: var(--card);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .content { padding: 24px 20px; max-width: 1200px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  h2 { font-size: 1.2rem; margin-bottom: 14px; color: var(--accent2); }
+  .subtitle { color: var(--muted); margin-bottom: 22px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card h3 { margin-bottom: 6px; font-size: 1.05rem; }
+  .card p { color: var(--muted); font-size: 0.88rem; }
+  .card .price { font-size: 1.25rem; font-weight: 700; color: var(--accent2); margin-top: 10px; }
+  .card-img {
+    height: 120px;
+    background: linear-gradient(135deg, #1f1f2e, #2a1a20);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 26px;
+    position: relative;
+  }
+  .modal.wide { max-width: 860px; }
+  .modal h2 { margin-bottom: 16px; }
+  .modal .close-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 11px 13px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+
+  .pass-gate { text-align: center; padding: 12px 0; }
+  .pass-gate input {
+    width: 100%;
+    max-width: 300px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    margin: 12px 0;
+    outline: none;
+  }
+
+  .member-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+  }
+  .member-card .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+  .member-card .delete-btn:hover { color: var(--accent); }
+  .member-card h3 { margin-bottom: 8px; padding-right: 28px; }
+  .member-info { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; font-size: 0.88rem; }
+  .member-info span { color: var(--muted); }
+  .member-info strong { color: var(--text); }
+
+  .add-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    color: white;
+    font-size: 1.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(230,57,70,0.4);
+  }
+  .add-btn:hover { transform: scale(1.08); }
+
+  .chat-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 14px;
+    height: 480px;
+  }
+  .chat-sidebar {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .chat-user {
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 3px;
+    font-size: 0.88rem;
+  }
+  .chat-user:hover, .chat-user.active { background: var(--panel); }
+  .chat-main {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .msg {
+    max-width: 75%;
+    padding: 9px 13px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+  }
+  .msg.me { background: var(--accent); align-self: flex-end; border-bottom-right-radius: 3px; }
+  .msg.them { background: var(--panel); align-self: flex-start; border-bottom-left-radius: 3px; }
+  .msg .attach {
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    display: inline-block;
+    word-break: break-all;
+  }
+  .msg .attach a { color: #fff; text-decoration: underline; }
+  .msg.them .attach a { color: var(--accent2); }
+  .chat-input {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .chat-input input[type="text"] {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    outline: none;
+  }
+  .chat-attach-label {
+    cursor: pointer;
+    padding: 8px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .chat-attach-label:hover { border-color: var(--accent); color: var(--text); }
+  .attach-preview {
+    width: 100%;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-box .val { font-size: 1.35rem; font-weight: 700; color: var(--accent2); }
+  .stat-box .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+  .color-row { display: flex; align-items: center; gap: 10px; }
+  .color-row input[type="color"] {
+    width: 44px; height: 34px; border: none; background: none; cursor: pointer;
+  }
+
+  .edit-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .edit-item .info { flex: 1; min-width: 0; }
+  .edit-item .info strong { display: block; }
+  .edit-item .info small { color: var(--muted); }
+  .edit-item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .tabs button.active { border-color: var(--accent); color: var(--accent); }
+
+  /* Announcements */
+  .ann-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .ann-choice .card { cursor: pointer; text-align: center; padding: 28px 18px; }
+  .ann-choice .card .card-img { height: 80px; font-size: 2rem; }
+  .ann-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .ann-card .ann-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ann-card .ann-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .ann-badge.public { background: rgba(46,204,113,0.2); color: #2ecc71; }
+  .ann-badge.private { background: rgba(241,196,15,0.2); color: #f1c40f; }
+  .ann-card .ann-body { white-space: pre-wrap; line-height: 1.5; }
+  .ann-card .delete-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .ann-card .delete-btn:hover { color: var(--accent); }
+
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 13px 20px;
+    border-radius: 10px;
+    z-index: 3000;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    .chat-layout { grid-template-columns: 1fr; height: auto; }
+    .chat-sidebar { max-height: 140px; }
+    .form-row { grid-template-columns: 1fr; }
+    .ann-choice { grid-template-columns: 1fr; }
+    nav { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MAIN LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="logo">FIRST DRIFT</div>
+    <div class="tagline">Club Portal • Members Only</div>
+    <input type="password" id="mainPass" placeholder="Enter Club Password" autocomplete="off">
+    <button class="btn btn-primary" id="mainLoginBtn">Enter Club</button>
+    <div class="error-msg" id="mainError"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <header>
+    <div class="header-logo" id="siteLogo">FIRST DRIFT</div>
+    <nav id="mainNav">
+      <button data-sec="home" class="active">Home</button>
+      <button data-sec="shop">Shop</button>
+      <button data-sec="showroom">Showroom</button>
+      <button data-sec="prices">Car Prices</button>
+      <button data-sec="parts">Car Parts</button>
+      <button data-sec="announcements">Announcements</button>
+      <button data-sec="memberLogin">Login as Member</button>
+    </nav>
+    <div class="header-right">
+      <span class="user-badge" id="headerUser">Guest</span>
+      <button class="btn btn-secondary btn-sm" id="btnAdmin">Admin</button>
+      <button class="btn btn-secondary btn-sm" id="btnEdit">Edit</button>
+      <button class="btn btn-secondary btn-sm" id="btnAccounts">Accounts</button>
+      <button class="btn btn-danger btn-sm" id="btnLogout">Logout</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div id="sec-home" class="section active">
+      <h1 id="homeTitle">Welcome to FIRST DRIFT</h1>
+      <p class="subtitle" id="homeSubtitle">The official club portal. Explore the showroom, shop, parts & member services.</p>
+      <div class="grid">
+        <div class="card" data-goto="showroom" style="cursor:pointer">
+          <div class="card-img">🏎️</div>
+          <h3>Showroom</h3>
+          <p>Browse our exclusive drift machines</p>
+        </div>
+        <div class="card" data-goto="shop" style="cursor:pointer">
+          <div class="card-img">🛒</div>
+          <h3>Shop</h3>
+          <p>Merch, apparel & club gear</p>
+        </div>
+        <div class="card" data-goto="parts" style="cursor:pointer">
+          <div class="card-img">⚙️</div>
+          <h3>Car Parts</h3>
+          <p>Performance parts & upgrades</p>
+        </div>
+        <div class="card" data-goto="announcements" style="cursor:pointer">
+          <div class="card-img">📢</div>
+          <h3>Announcements</h3>
+          <p>Official club notices</p>
+        </div>
+        <div class="card" data-goto="memberLogin" style="cursor:pointer">
+          <div class="card-img">👤</div>
+          <h3>Member Area</h3>
+          <p>Login to access your account & chat</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-shop" class="section">
+      <h1>Club Shop</h1>
+      <p class="subtitle">Official FIRST DRIFT merchandise</p>
+      <div class="grid" id="shopGrid"></div>
+    </div>
+
+    <div id="sec-showroom" class="section">
+      <h1>Showroom</h1>
+      <p class="subtitle">Our featured drift cars</p>
+      <div class="grid" id="showroomGrid"></div>
+    </div>
+
+    <div id="sec-prices" class="section">
+      <h1>Car Prices</h1>
+      <p class="subtitle">Current listings & valuations</p>
+      <div class="grid" id="pricesGrid"></div>
+    </div>
+
+    <div id="sec-parts" class="section">
+      <h1>Car Parts</h1>
+      <p class="subtitle">Performance parts available</p>
+      <div class="grid" id="partsGrid"></div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div id="sec-announcements" class="section">
+      <h1>Announcements</h1>
+      <p class="subtitle">Official club notices & private messages</p>
+      <div class="ann-choice">
+        <div class="card" id="btnOfficialAnnounce">
+          <div class="card-img">🔐</div>
+          <h3>OFFICIAL WANT TO ANNOUNCE</h3>
+          <p>Create or delete announcements (password required)</p>
+        </div>
+        <div class="card" id="btnViewAnnouncements">
+          <div class="card-img">📋</div>
+          <h3>VIEW ALL ANNOUNCEMENTS</h3>
+          <p>See public announcements & your private ones</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-memberLogin" class="section">
+      <h1>Login as Member</h1>
+      <p class="subtitle">Enter your personal member password</p>
+      <div style="max-width:400px;margin-top:18px">
+        <div class="form-group">
+          <label>Member Password</label>
+          <input type="password" id="memberPassInput" placeholder="e.g. FD.44.01.DHYAN">
+        </div>
+        <button class="btn btn-primary" id="memberLoginBtn">Login</button>
+        <div class="error-msg" id="memberError"></div>
+      </div>
+    </div>
+
+    <div id="sec-memberDash" class="section">
+      <h1>Member Dashboard</h1>
+      <p class="subtitle" id="memberWelcome">Welcome back</p>
+      <div class="stat-grid" id="memberStats"></div>
+      <h2>Chat & Communication</h2>
+      <div class="chat-layout">
+        <div class="chat-sidebar" id="chatSidebar"></div>
+        <div class="chat-main">
+          <div class="chat-header">
+            <span id="chatWith">Select a member</span>
+            <button class="btn btn-secondary btn-sm" id="btnCall">📞 Call</button>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type a message...">
+            <label class="chat-attach-label">
+              📎 Attach
+              <input type="file" id="chatFile" style="display:none" accept="image/*,.pdf,.doc,.docx,.txt,.zip">
+            </label>
+            <button class="btn btn-primary btn-sm" id="btnSendMsg">Send</button>
+            <div class="attach-preview" id="attachPreview"></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:18px">
+        <button class="btn btn-secondary" id="btnMemberLogout">Logout from Member</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN GATE -->
+<div class="modal-overlay" id="adminGate">
+  <div class="modal">
+    <button class="close-btn" data-close="adminGate">×</button>
+    <div class="pass-gate">
+      <h2>Admin Panel</h2>
+      <p style="color:var(--muted)">Enter admin password</p>
+      <input type="password" id="adminPassInput" placeholder="Admin Password">
+      <br>
+      <button class="btn btn-primary" style="margin-top:10px;width:200px" id="adminEnterBtn">Enter</button>
+      <div class="error-msg" id="adminError"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adminPanel">
+  <div class="modal wide">
+    <button class="close-btn" data-close="adminPanel">×</button>
+    <h2>Admin Panel</h2>
+    <p class="subtitle">Site overview</p>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="val" id="adminMemberCount">0</div><div class="lbl">Members</div></div>
+      <div class="stat-box"><div class="val" id="adminShopCount">0</div><div class="lbl">Shop Items</div></div>
+      <div class="stat-box"><div class="val" id="adminCarCount">0</div><div class="lbl">Showroom Cars</div></div>
+      <div class="stat-box"><div class="val" id="adminPartsCount">0</div><div class="lbl">Parts</div></div>
+    </div>
+    <div class="form-group">
+      <label>Site Title / Logo Text</label>
+      <input type="text" id="adminLogoText">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="adminSaveBtn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT GATE -->
+<div class="modal-overlay" id="editGate">
+  <div class="modal">
+    <button class="close-btn" data-close="editGate">×</button>
+    <div class="pass-gate">
+      <h2>Editing Panel</h2>
+      <p style="color:var(--muted)">Enter edit password</p>
+      <input type="password" id="editPassInput" placeholder="Edit Password">
+      <br>
+      <button class="btn btn-primary" style="margin-top:10px;width:200px" id="editEnterBtn">Enter</button>
+      <div class="error-msg" id="editError"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editPanel">
+  <div class="modal wide">
+    <button class="close-btn" data-close="editPanel">×</button>
+    <h2>Editing Panel</h2>
+    <p class="subtitle">Customize website appearance & content</p>
+    <div class="tabs" id="editTabs">
+      <button class="active" data-tab="theme">Theme</button>
+      <button data-tab="shop">Shop</button>
+      <button data-tab="showroom">Showroom</button>
+      <button data-tab="prices">Car Prices</button>
+      <button data-tab="parts">Car Parts</button>
+    </div>
+    <div id="editTab-theme" class="edit-tab">
+      <div class="form-group">
+        <label>Logo / Site Name</label>
+        <input type="text" id="editLogo">
+      </div>
+      <div class="form-group">
+        <label>Background Color</label>
+        <div class="color-row">
+          <input type="color" id="editBg">
+          <span id="editBgVal"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Accent Color</label>
+        <div class="color-row">
+          <input type="color" id="editAccent">
+          <span id="editAccentVal"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Panel Color</label>
+        <div class="color-row">
+          <input type="color" id="editPanelColor">
+          <span id="editPanelVal"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Home Welcome Text</label>
+        <textarea id="editWelcome" rows="2"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="resetThemeBtn">Reset Defaults</button>
+        <button class="btn btn-primary" id="saveThemeBtn">Apply Theme</button>
+      </div>
+    </div>
+    <div id="editTab-shop" class="edit-tab" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Shop Items</h2>
+        <button class="btn btn-primary btn-sm" data-add-content="shop">+ Add Item</button>
+      </div>
+      <div id="editList-shop"></div>
+    </div>
+    <div id="editTab-showroom" class="edit-tab" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Showroom Cars</h2>
+        <button class="btn btn-primary btn-sm" data-add-content="showroom">+ Add Car</button>
+      </div>
+      <div id="editList-showroom"></div>
+    </div>
+    <div id="editTab-prices" class="edit-tab" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Car Prices</h2>
+        <button class="btn btn-primary btn-sm" data-add-content="prices">+ Add Listing</button>
+      </div>
+      <div id="editList-prices"></div>
+    </div>
+    <div id="editTab-parts" class="edit-tab" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Car Parts</h2>
+        <button class="btn btn-primary btn-sm" data-add-content="parts">+ Add Part</button>
+      </div>
+      <div id="editList-parts"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="contentFormModal">
+  <div class="modal">
+    <button class="close-btn" data-close="contentFormModal">×</button>
+    <h2 id="contentFormTitle">Add Item</h2>
+    <input type="hidden" id="contentType">
+    <input type="hidden" id="contentIndex">
+    <div class="form-group">
+      <label>Name *</label>
+      <input type="text" id="cName" placeholder="Item name">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="cDesc" placeholder="Short description">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price</label>
+        <input type="text" id="cPrice" placeholder="e.g. ₹899">
+      </div>
+      <div class="form-group">
+        <label>Emoji / Icon</label>
+        <input type="text" id="cEmoji" placeholder="e.g. 🏎️" maxlength="4">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-close="contentFormModal">Cancel</button>
+      <button class="btn btn-primary" id="saveContentBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT GATE -->
+<div class="modal-overlay" id="accountGate">
+  <div class="modal">
+    <button class="close-btn" data-close="accountGate">×</button>
+    <div class="pass-gate">
+      <h2>Account Panel</h2>
+      <p style="color:var(--muted)">Official Accounts Access</p>
+      <input type="password" id="accountPassInput" placeholder="Account Password">
+      <br>
+      <button class="btn btn-primary" style="margin-top:10px;width:200px" id="accountEnterBtn">Enter</button>
+      <div class="error-msg" id="accountError"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="accountPanel">
+  <div class="modal wide">
+    <button class="close-btn" data-close="accountPanel">×</button>
+    <h2>Account Panel</h2>
+    <p class="subtitle">Manage club members</p>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="add-btn" id="addMemberBtn" title="Add Member">+</button>
+    </div>
+    <div class="grid" id="membersGrid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="memberFormModal">
+  <div class="modal">
+    <button class="close-btn" data-close="memberFormModal">×</button>
+    <h2 id="memberFormTitle">Add Member</h2>
+    <input type="hidden" id="editMemberId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Name *</label>
+        <input type="text" id="mName" placeholder="Full Name">
+      </div>
+      <div class="form-group">
+        <label>Post / Rank</label>
+        <input type="text" id="mPost" placeholder="e.g. Driver">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Work / Role</label>
+      <input type="text" id="mWork" placeholder="Description of work">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" id="mAmount" value="0">
+      </div>
+      <div class="form-group">
+        <label>Penalties</label>
+        <input type="number" id="mPenalties" value="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Charges</label>
+        <input type="number" id="mCharges" value="0">
+      </div>
+      <div class="form-group">
+        <label>Money Get</label>
+        <input type="number" id="mMoneyGet" value="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Member Password * <small style="color:var(--muted)">(for Login as Member)</small></label>
+      <input type="text" id="mPassword" placeholder="e.g. FD.44.01.DHYAN">
+    </div>
+    <div class="form-group">
+      <label>Note</label>
+      <textarea id="mNote" rows="2" placeholder="Optional notes"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-close="memberFormModal">Cancel</button>
+      <button class="btn btn-primary" id="saveMemberBtn">Save Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCE OFFICIAL GATE -->
+<div class="modal-overlay" id="annGate">
+  <div class="modal">
+    <button class="close-btn" data-close="annGate">×</button>
+    <div class="pass-gate">
+      <h2>Official Announcement</h2>
+      <p style="color:var(--muted)">Enter official announcement password</p>
+      <input type="password" id="annPassInput" placeholder="Announcement Password">
+      <br>
+      <button class="btn btn-primary" style="margin-top:10px;width:200px" id="annEnterBtn">Enter</button>
+      <div class="error-msg" id="annError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCE MANAGE PANEL -->
+<div class="modal-overlay" id="annManagePanel">
+  <div class="modal wide">
+    <button class="close-btn" data-close="annManagePanel">×</button>
+    <h2>Official Announcements</h2>
+    <p class="subtitle">Create or delete announcements</p>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-primary btn-sm" id="btnCreateAnn">+ New Announcement</button>
+    </div>
+    <div id="annManageList"></div>
+  </div>
+</div>
+
+<!-- CREATE ANNOUNCEMENT FORM -->
+<div class="modal-overlay" id="annFormModal">
+  <div class="modal">
+    <button class="close-btn" data-close="annFormModal">×</button>
+    <h2>Create Announcement</h2>
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" id="annTitle" placeholder="Announcement title">
+    </div>
+    <div class="form-group">
+      <label>Message *</label>
+      <textarea id="annBody" rows="4" placeholder="Write your announcement..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Visibility *</label>
+      <select id="annVisibility">
+        <option value="all">Visible to all (VIEW ALL ANNOUNCEMENTS)</option>
+        <option value="private">Send to a particular person</option>
+      </select>
+    </div>
+    <div class="form-group" id="annTargetGroup" style="display:none">
+      <label>Member password of recipient *</label>
+      <input type="text" id="annTargetPass" placeholder="e.g. FD.44.01.DHYAN">
+      <small style="color:var(--muted)">Only the member with this password will see this announcement</small>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-close="annFormModal">Cancel</button>
+      <button class="btn btn-primary" id="saveAnnBtn">Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW ANNOUNCEMENTS -->
+<div class="modal-overlay" id="annViewPanel">
+  <div class="modal wide">
+    <button class="close-btn" data-close="annViewPanel">×</button>
+    <h2>All Announcements</h2>
+    <p class="subtitle">Public notices + private ones for you (if logged in as member)</p>
+    <div class="form-group" style="max-width:320px">
+      <label>Optional: enter member password to see private announcements for you</label>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="annViewPass" placeholder="Member password">
+        <button class="btn btn-secondary btn-sm" id="annViewApplyPass">Apply</button>
+      </div>
+    </div>
+    <div id="annViewList" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const PASSWORDS = {
+    main: 'FD.88@FIRSTDRIFT',
+    admin: 'FD88@ADMIN',
+    edit: 'FD.88@EDIT',
+    account: 'FD.88@ACCOUNTOFFICIALOFFIRSTDRIFT',
+    announce: 'FD88@OFFICIALANNOUNCEMENT'
+  };
+
+  const DEFAULT_CONTENT = {
+    shop: [
+      { name: 'Club Tee', desc: 'Official FIRST DRIFT t-shirt', price: '₹899', emoji: '👕' },
+      { name: 'Drift Cap', desc: 'Embroidered club cap', price: '₹599', emoji: '🧢' },
+      { name: 'Hoodie', desc: 'Premium black hoodie', price: '₹1,799', emoji: '🧥' },
+      { name: 'Sticker Pack', desc: '10 vinyl stickers', price: '₹249', emoji: '🏷️' }
+    ],
+    showroom: [
+      { name: 'Nissan Silvia S15', desc: 'Full aero, SR20DET', price: '₹18.5L', emoji: '🏎️' },
+      { name: 'Toyota AE86', desc: 'Classic RWD legend', price: '₹12L', emoji: '🚗' },
+      { name: 'Mazda RX-7 FD', desc: 'Rotary powerhouse', price: '₹22L', emoji: '🏁' },
+      { name: 'BMW E36', desc: 'Turbo converted', price: '₹9.5L', emoji: '🚙' }
+    ],
+    prices: [
+      { name: 'Nissan Silvia S15', desc: 'Full aero, SR20DET', price: '₹18.5L', emoji: '🏎️' },
+      { name: 'Toyota AE86', desc: 'Classic RWD legend', price: '₹12L', emoji: '🚗' },
+      { name: 'Mazda RX-7 FD', desc: 'Rotary powerhouse', price: '₹22L', emoji: '🏁' },
+      { name: 'BMW E36', desc: 'Turbo converted', price: '₹9.5L', emoji: '🚙' }
+    ],
+    parts: [
+      { name: 'Coilovers Kit', desc: 'Adjustable height & damping', price: '₹45,000', emoji: '🔧' },
+      { name: 'Limited Slip Diff', desc: '2-way LSD', price: '₹38,000', emoji: '⚙️' },
+      { name: 'Bucket Seat', desc: 'FIA approved', price: '₹28,000', emoji: '💺' },
+      { name: 'Turbo Kit', desc: 'Complete turbo package', price: '₹85,000', emoji: '💨' }
+    ]
+  };
+
+  const DEFAULT_SITE = {
+    logo: 'FIRST DRIFT',
+    bg: '#0a0a0f',
+    accent: '#e63946',
+    panel: '#12121a',
+    welcome: 'The official club portal. Explore the showroom, shop, parts & member services.'
+  };
+
+  let siteData = { ...DEFAULT_SITE };
+  let content = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+  let currentMember = null;
+  let chatTarget = null;
+  let pendingFile = null;
+  let viewAnnPass = '';
+
+  function lsGet(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function lsSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      toast('Could not save (storage blocked or full)');
+      return false;
+    }
+  }
+
+  function loadAll() {
+    siteData = { ...DEFAULT_SITE, ...lsGet('fd_site', {}) };
+    const savedContent = lsGet('fd_content', null);
+    if (savedContent) content = savedContent;
+    applyTheme();
+  }
+  function saveSite() { lsSet('fd_site', siteData); }
+  function saveContent() { lsSet('fd_content', content); }
+  function loadMembers() { return lsGet('fd_members', []); }
+  function saveMembers(list) { return lsSet('fd_members', list); }
+  function loadChats() { return lsGet('fd_chats', {}); }
+  function saveChats(obj) { return lsSet('fd_chats', obj); }
+  function loadAnnouncements() { return lsGet('fd_announcements', []); }
+  function saveAnnouncements(list) { return lsSet('fd_announcements', list); }
+
+  function applyTheme() {
+    document.documentElement.style.setProperty('--bg', siteData.bg);
+    document.documentElement.style.setProperty('--accent', siteData.accent);
+    document.documentElement.style.setProperty('--panel', siteData.panel);
+    const logoEl = document.getElementById('siteLogo');
+    if (logoEl) logoEl.textContent = siteData.logo;
+    const homeTitle = document.getElementById('homeTitle');
+    if (homeTitle) homeTitle.textContent = 'Welcome to ' + siteData.logo;
+    const homeSub = document.getElementById('homeSubtitle');
+    if (homeSub) homeSub.textContent = siteData.welcome;
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function esc(str) {
+    if (str == null) return '';
+    const d = document.createElement('div');
+    d.textContent = String(str);
+    return d.innerHTML;
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById('sec-' + id);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.sec === id);
+    });
+  }
+
+  function renderGrid(gridId, items) {
+    const el = document.getElementById(gridId);
+    if (!el) return;
+    if (!items || !items.length) {
+      el.innerHTML = '<p style="color:var(--muted)">No items yet.</p>';
+      return;
+    }
+    el.innerHTML = items.map(i => `
+      <div class="card">
+        <div class="card-img">${esc(i.emoji || '📦')}</div>
+        <h3>${esc(i.name)}</h3>
+        <p>${esc(i.desc || '')}</p>
+        <div class="price">${esc(i.price || '')}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderAllContent() {
+    renderGrid('shopGrid', content.shop);
+    renderGrid('showroomGrid', content.showroom);
+    renderGrid('pricesGrid', content.prices);
+    renderGrid('partsGrid', content.parts);
+  }
+
+  function renderMembers() {
+    const list = loadMembers();
+    const grid = document.getElementById('membersGrid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1">No members yet. Click + to add one.</p>';
+      return;
+    }
+    grid.innerHTML = list.map(m => `
+      <div class="member-card">
+        <button class="delete-btn" data-del-member="${esc(m.id)}" title="Delete">🗑️</button>
+        <h3>${esc(m.name)}</h3>
+        <div class="member-info">
+          <div><span>Post:</span> <strong>${esc(m.post || '-')}</strong></div>
+          <div><span>Work:</span> <strong>${esc(m.work || '-')}</strong></div>
+          <div><span>Amount:</span> <strong>${esc(m.amount)}</strong></div>
+          <div><span>Penalties:</span> <strong>${esc(m.penalties)}</strong></div>
+          <div><span>Charges:</span> <strong>${esc(m.charges)}</strong></div>
+          <div><span>Money Get:</span> <strong>${esc(m.moneyGet)}</strong></div>
+          <div style="grid-column:1/-1"><span>Password:</span> <strong style="font-family:monospace">${esc(m.password)}</strong></div>
+          ${m.note ? `<div style="grid-column:1/-1"><span>Note:</span> ${esc(m.note)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderEditList(type) {
+    const list = content[type] || [];
+    const el = document.getElementById('editList-' + type);
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--muted)">No items. Click + to add.</p>';
+      return;
+    }
+    el.innerHTML = list.map((item, idx) => `
+      <div class="edit-item">
+        <div class="info">
+          <strong>${esc(item.emoji || '')} ${esc(item.name)}</strong>
+          <small>${esc(item.desc || '')} · ${esc(item.price || '')}</small>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" data-edit-content="${type}" data-idx="${idx}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-content="${type}" data-idx="${idx}">Del</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  function renderAllEditLists() {
+    ['shop', 'showroom', 'prices', 'parts'].forEach(renderEditList);
+  }
+
+  // ===== ANNOUNCEMENTS =====
+  function renderAnnManageList() {
+    const list = loadAnnouncements();
+    const el = document.getElementById('annManageList');
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--muted)">No announcements yet.</p>';
+      return;
+    }
+    el.innerHTML = list.map(a => {
+      const date = new Date(a.time).toLocaleString();
+      const badge = a.visibility === 'all'
+        ? '<span class="ann-badge public">Public</span>'
+        : '<span class="ann-badge private">Private → ' + esc(a.targetName || a.targetPass) + '</span>';
+      return `
+        <div class="ann-card">
+          <button class="delete-btn" data-del-ann="${esc(a.id)}" title="Delete">🗑️</button>
+          <div class="ann-meta">${badge} <span>${date}</span></div>
+          <h3 style="margin-bottom:6px">${esc(a.title)}</h3>
+          <div class="ann-body">${esc(a.body)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAnnViewList() {
+    const list = loadAnnouncements();
+    const memberPass = viewAnnPass || (currentMember ? currentMember.password : '');
+    const visible = list.filter(a => {
+      if (a.visibility === 'all') return true;
+      if (memberPass && a.targetPass === memberPass) return true;
+      return false;
+    });
+    const el = document.getElementById('annViewList');
+    if (!visible.length) {
+      el.innerHTML = '<p style="color:var(--muted)">No announcements to show. Enter your member password above to see private ones sent to you.</p>';
+      return;
+    }
+    el.innerHTML = visible.slice().reverse().map(a => {
+      const date = new Date(a.time).toLocaleString();
+      const badge = a.visibility === 'all'
+        ? '<span class="ann-badge public">Public</span>'
+        : '<span class="ann-badge private">Private (for you)</span>';
+      return `
+        <div class="ann-card">
+          <div class="ann-meta">${badge} <span>${date}</span></div>
+          <h3 style="margin-bottom:6px">${esc(a.title)}</h3>
+          <div class="ann-body">${esc(a.body)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveAnnouncement() {
+    const title = document.getElementById('annTitle').value.trim();
+    const body = document.getElementById('annBody').value.trim();
+    const visibility = document.getElementById('annVisibility').value;
+    const targetPass = document.getElementById('annTargetPass').value.trim();
+
+    if (!title || !body) {
+      toast('Title and message are required');
+      return;
+    }
+    let targetName = '';
+    if (visibility === 'private') {
+      if (!targetPass) {
+        toast('Enter the member password of the recipient');
+        return;
+      }
+      const members = loadMembers();
+      const found = members.find(m => m.password === targetPass);
+      if (!found) {
+        toast('No member found with that password');
+        return;
+      }
+      targetName = found.name;
+    }
+
+    const list = loadAnnouncements();
+    list.push({
+      id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title,
+      body,
+      visibility,
+      targetPass: visibility === 'private' ? targetPass : '',
+      targetName: targetName,
+      time: Date.now()
+    });
+    if (!saveAnnouncements(list)) return;
+    renderAnnManageList();
+    closeModal('annFormModal');
+    toast(visibility === 'all' ? 'Public announcement published' : 'Private announcement sent to ' + targetName);
+  }
+
+  // ===== MEMBER =====
+  function saveMember() {
+    const name = document.getElementById('mName').value.trim();
+    const password = document.getElementById('mPassword').value.trim();
+    if (!name || !password) {
+      toast('Name and Password are required');
+      return;
+    }
+    let list = loadMembers();
+    const existingId = document.getElementById('editMemberId').value;
+    const data = {
+      id: existingId || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+      name, post: document.getElementById('mPost').value.trim(),
+      work: document.getElementById('mWork').value.trim(),
+      amount: Number(document.getElementById('mAmount').value) || 0,
+      penalties: Number(document.getElementById('mPenalties').value) || 0,
+      charges: Number(document.getElementById('mCharges').value) || 0,
+      moneyGet: Number(document.getElementById('mMoneyGet').value) || 0,
+      password, note: document.getElementById('mNote').value.trim()
+    };
+    if (existingId) {
+      list = list.map(m => m.id === existingId ? data : m);
+    } else {
+      if (list.some(m => m.password === password)) {
+        toast('This password is already used');
+        return;
+      }
+      list.push(data);
+    }
+    if (!saveMembers(list)) return;
+    renderMembers();
+    closeModal('memberFormModal');
+    toast(existingId ? 'Member updated' : 'Member added');
+  }
+
+  function deleteMember(id) {
+    if (!confirm('Delete this member?')) return;
+    saveMembers(loadMembers().filter(m => m.id !== id));
+    renderMembers();
+    toast('Member deleted');
+  }
+
+  // ===== CONTENT =====
+  function saveContentItem() {
+    const type = document.getElementById('contentType').value;
+    const idxStr = document.getElementById('contentIndex').value;
+    const name = document.getElementById('cName').value.trim();
+    if (!name) { toast('Name is required'); return; }
+    const item = {
+      name,
+      desc: document.getElementById('cDesc').value.trim(),
+      price: document.getElementById('cPrice').value.trim(),
+      emoji: document.getElementById('cEmoji').value.trim() || '📦'
+    };
+    if (!content[type]) content[type] = [];
+    if (idxStr === '' || idxStr === '-1') content[type].push(item);
+    else content[type][Number(idxStr)] = item;
+    saveContent();
+    renderAllContent();
+    renderEditList(type);
+    closeModal('contentFormModal');
+    toast('Item saved');
+  }
+
+  function openContentForm(type, idx) {
+    document.getElementById('contentType').value = type;
+    document.getElementById('contentIndex').value = (idx === undefined || idx === null) ? '-1' : String(idx);
+    const isEdit = idx !== undefined && idx !== null && idx >= 0;
+    document.getElementById('contentFormTitle').textContent = isEdit ? 'Edit Item' : 'Add Item';
+    if (isEdit && content[type] && content[type][idx]) {
+      const it = content[type][idx];
+      document.getElementById('cName').value = it.name || '';
+      document.getElementById('cDesc').value = it.desc || '';
+      document.getElementById('cPrice').value = it.price || '';
+      document.getElementById('cEmoji').value = it.emoji || '';
+    } else {
+      document.getElementById('cName').value = '';
+      document.getElementById('cDesc').value = '';
+      document.getElementById('cPrice').value = '';
+      document.getElementById('cEmoji').value = '';
+    }
+    openModal('contentFormModal');
+  }
+
+  // ===== CHAT =====
+  function showMemberDash() {
+    showSection('memberDash');
+    document.getElementById('memberWelcome').textContent = 'Welcome, ' + currentMember.name;
+    document.getElementById('memberStats').innerHTML = `
+      <div class="stat-box"><div class="val">${esc(currentMember.post || '-')}</div><div class="lbl">Post</div></div>
+      <div class="stat-box"><div class="val">${esc(currentMember.amount)}</div><div class="lbl">Amount</div></div>
+      <div class="stat-box"><div class="val">${esc(currentMember.penalties)}</div><div class="lbl">Penalties</div></div>
+      <div class="stat-box"><div class="val">${esc(currentMember.charges)}</div><div class="lbl">Charges</div></div>
+      <div class="stat-box"><div class="val">${esc(currentMember.moneyGet)}</div><div class="lbl">Money Get</div></div>
+      <div class="stat-box"><div class="val">${esc(currentMember.work || '-')}</div><div class="lbl">Work</div></div>
+    `;
+    renderChatSidebar();
+    chatTarget = null;
+    pendingFile = null;
+    document.getElementById('attachPreview').textContent = '';
+    document.getElementById('chatWith').textContent = 'Select a member';
+    document.getElementById('chatMessages').innerHTML = '<p style="color:var(--muted);text-align:center;margin-top:40px">Select someone to start chatting</p>';
+  }
+
+  function renderChatSidebar() {
+    const list = loadMembers().filter(m => m.id !== currentMember.id);
+    const side = document.getElementById('chatSidebar');
+    if (!list.length) {
+      side.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;padding:8px">No other members</p>';
+      return;
+    }
+    side.innerHTML = list.map(m => `
+      <div class="chat-user ${chatTarget && chatTarget.id === m.id ? 'active' : ''}" data-chat-id="${esc(m.id)}">
+        ${esc(m.name)} <small style="color:var(--muted)">• ${esc(m.post || '')}</small>
+      </div>
+    `).join('');
+  }
+
+  function chatKey(a, b) { return [a, b].sort().join('_'); }
+
+  function loadChatMessages() {
+    if (!currentMember || !chatTarget) return;
+    const chats = loadChats();
+    const key = chatKey(currentMember.id, chatTarget.id);
+    const msgs = chats[key] || [];
+    const box = document.getElementById('chatMessages');
+    if (!msgs.length) {
+      box.innerHTML = '<p style="color:var(--muted);text-align:center;margin-top:40px">No messages yet. Say hi!</p>';
+      return;
+    }
+    box.innerHTML = msgs.map(m => {
+      let attachHtml = '';
+      if (m.fileName && m.fileData) {
+        const isImg = (m.fileType || '').startsWith('image/');
+        if (isImg) {
+          attachHtml = `<div class="attach"><a href="${m.fileData}" download="${esc(m.fileName)}" target="_blank"><img src="${m.fileData}" alt="${esc(m.fileName)}" style="max-width:180px;max-height:140px;border-radius:8px;display:block;margin-top:4px"></a></div>`;
+        } else {
+          attachHtml = `<div class="attach">📎 <a href="${m.fileData}" download="${esc(m.fileName)}">${esc(m.fileName)}</a></div>`;
+        }
+      }
+      return `<div class="msg ${m.from === currentMember.id ? 'me' : 'them'}">${esc(m.text || '')}${attachHtml}</div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendMessage() {
+    if (!currentMember || !chatTarget) {
+      toast('Select a member first');
+      return;
+    }
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text && !pendingFile) return;
+
+    const doSend = function(fileMeta) {
+      const chats = loadChats();
+      const key = chatKey(currentMember.id, chatTarget.id);
+      if (!chats[key]) chats[key] = [];
+      const msg = { from: currentMember.id, text: text, time: Date.now() };
+      if (fileMeta) {
+        msg.fileName = fileMeta.name;
+        msg.fileType = fileMeta.type;
+        msg.fileData = fileMeta.data;
+      }
+      chats[key].push(msg);
+      if (!saveChats(chats)) {
+        toast('Message too large for storage (try a smaller file)');
+        return;
+      }
+      input.value = '';
+      pendingFile = null;
+      document.getElementById('chatFile').value = '';
+      document.getElementById('attachPreview').textContent = '';
+      loadChatMessages();
+    };
+
+    if (pendingFile) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // limit ~1.5MB base64 to avoid localStorage quota
+        if (e.target.result.length > 1.8e6) {
+          toast('File too large (max ~1 MB). Try a smaller file.');
+          return;
+        }
+        doSend({ name: pendingFile.name, type: pendingFile.type, data: e.target.result });
+      };
+      reader.readAsDataURL(pendingFile);
+    } else {
+      doSend(null);
+    }
+  }
+
+  // ===== EVENTS =====
+  function bindEvents() {
+    document.getElementById('mainLoginBtn').addEventListener('click', function() {
+      if (document.getElementById('mainPass').value === PASSWORDS.main) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('headerUser').textContent = 'Club Member';
+        renderAllContent();
+        toast('Welcome to FIRST DRIFT');
+      } else {
+        document.getElementById('mainError').textContent = 'Incorrect password';
+      }
+    });
+    document.getElementById('mainPass').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('mainLoginBtn').click();
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', function() {
+      currentMember = null;
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('mainPass').value = '';
+      document.getElementById('mainError').textContent = '';
+      showSection('home');
+    });
+
+    document.getElementById('mainNav').addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-sec]');
+      if (btn) showSection(btn.dataset.sec);
+    });
+    document.querySelectorAll('[data-goto]').forEach(function(card) {
+      card.addEventListener('click', function() { showSection(card.dataset.goto); });
+    });
+    document.querySelectorAll('[data-close]').forEach(function(btn) {
+      btn.addEventListener('click', function() { closeModal(btn.dataset.close); });
+    });
+
+    // Admin
+    document.getElementById('btnAdmin').addEventListener('click', function() {
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminError').textContent = '';
+      openModal('adminGate');
+    });
+    document.getElementById('adminEnterBtn').addEventListener('click', function() {
+      if (document.getElementById('adminPassInput').value === PASSWORDS.admin) {
+        closeModal('adminGate');
+        document.getElementById('adminMemberCount').textContent = loadMembers().length;
+        document.getElementById('adminShopCount').textContent = (content.shop || []).length;
+        document.getElementById('adminCarCount').textContent = (content.showroom || []).length;
+        document.getElementById('adminPartsCount').textContent = (content.parts || []).length;
+        document.getElementById('adminLogoText').value = siteData.logo;
+        openModal('adminPanel');
+      } else document.getElementById('adminError').textContent = 'Wrong password';
+    });
+    document.getElementById('adminPassInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('adminEnterBtn').click();
+    });
+    document.getElementById('adminSaveBtn').addEventListener('click', function() {
+      siteData.logo = document.getElementById('adminLogoText').value || 'FIRST DRIFT';
+      saveSite(); applyTheme();
+      toast('Admin changes saved');
+      closeModal('adminPanel');
+    });
+
+    // Edit
+    document.getElementById('btnEdit').addEventListener('click', function() {
+      document.getElementById('editPassInput').value = '';
+      document.getElementById('editError').textContent = '';
+      openModal('editGate');
+    });
+    document.getElementById('editEnterBtn').addEventListener('click', function() {
+      if (document.getElementById('editPassInput').value === PASSWORDS.edit) {
+        closeModal('editGate');
+        document.getElementById('editLogo').value = siteData.logo;
+        document.getElementById('editBg').value = siteData.bg;
+        document.getElementById('editBgVal').textContent = siteData.bg;
+        document.getElementById('editAccent').value = siteData.accent;
+        document.getElementById('editAccentVal').textContent = siteData.accent;
+        document.getElementById('editPanelColor').value = siteData.panel;
+        document.getElementById('editPanelVal').textContent = siteData.panel;
+        document.getElementById('editWelcome').value = siteData.welcome;
+        document.querySelectorAll('#editTabs button').forEach(b => b.classList.remove('active'));
+        document.querySelector('#editTabs button[data-tab="theme"]').classList.add('active');
+        document.querySelectorAll('.edit-tab').forEach(t => t.style.display = 'none');
+        document.getElementById('editTab-theme').style.display = 'block';
+        renderAllEditLists();
+        openModal('editPanel');
+      } else document.getElementById('editError').textContent = 'Wrong password';
+    });
+    document.getElementById('editPassInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('editEnterBtn').click();
+    });
+    document.getElementById('editTabs').addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      document.querySelectorAll('#editTabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.edit-tab').forEach(t => t.style.display = 'none');
+      document.getElementById('editTab-' + btn.dataset.tab).style.display = 'block';
+    });
+    document.getElementById('editBg').addEventListener('input', e => { document.getElementById('editBgVal').textContent = e.target.value; });
+    document.getElementById('editAccent').addEventListener('input', e => { document.getElementById('editAccentVal').textContent = e.target.value; });
+    document.getElementById('editPanelColor').addEventListener('input', e => { document.getElementById('editPanelVal').textContent = e.target.value; });
+    document.getElementById('saveThemeBtn').addEventListener('click', function() {
+      siteData.logo = document.getElementById('editLogo').value || 'FIRST DRIFT';
+      siteData.bg = document.getElementById('editBg').value;
+      siteData.accent = document.getElementById('editAccent').value;
+      siteData.panel = document.getElementById('editPanelColor').value;
+      siteData.welcome = document.getElementById('editWelcome').value;
+      saveSite(); applyTheme(); toast('Theme applied');
+    });
+    document.getElementById('resetThemeBtn').addEventListener('click', function() {
+      siteData = { ...DEFAULT_SITE };
+      saveSite(); applyTheme();
+      document.getElementById('editLogo').value = siteData.logo;
+      document.getElementById('editBg').value = siteData.bg;
+      document.getElementById('editBgVal').textContent = siteData.bg;
+      document.getElementById('editAccent').value = siteData.accent;
+      document.getElementById('editAccentVal').textContent = siteData.accent;
+      document.getElementById('editPanelColor').value = siteData.panel;
+      document.getElementById('editPanelVal').textContent = siteData.panel;
+      document.getElementById('editWelcome').value = siteData.welcome;
+      toast('Theme reset');
+    });
+    document.querySelectorAll('[data-add-content]').forEach(function(btn) {
+      btn.addEventListener('click', function() { openContentForm(btn.dataset.addContent, -1); });
+    });
+    document.getElementById('editPanel').addEventListener('click', function(e) {
+      const editBtn = e.target.closest('[data-edit-content]');
+      if (editBtn) { openContentForm(editBtn.dataset.editContent, Number(editBtn.dataset.idx)); return; }
+      const delBtn = e.target.closest('[data-del-content]');
+      if (delBtn) {
+        if (confirm('Delete this item?')) {
+          content[delBtn.dataset.delContent].splice(Number(delBtn.dataset.idx), 1);
+          saveContent(); renderAllContent(); renderEditList(delBtn.dataset.delContent);
+          toast('Item deleted');
+        }
+      }
+    });
+    document.getElementById('saveContentBtn').addEventListener('click', saveContentItem);
+
+    // Accounts
+    document.getElementById('btnAccounts').addEventListener('click', function() {
+      document.getElementById('accountPassInput').value = '';
+      document.getElementById('accountError').textContent = '';
+      openModal('accountGate');
+    });
+    document.getElementById('accountEnterBtn').addEventListener('click', function() {
+      if (document.getElementById('accountPassInput').value === PASSWORDS.account) {
+        closeModal('accountGate');
+        renderMembers();
+        openModal('accountPanel');
+      } else document.getElementById('accountError').textContent = 'Wrong password';
+    });
+    document.getElementById('accountPassInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('accountEnterBtn').click();
+    });
+    document.getElementById('addMemberBtn').addEventListener('click', function() {
+      document.getElementById('memberFormTitle').textContent = 'Add Member';
+      document.getElementById('editMemberId').value = '';
+      ['mName','mPost','mWork','mPassword','mNote'].forEach(id => document.getElementById(id).value = '');
+      ['mAmount','mPenalties','mCharges','mMoneyGet'].forEach(id => document.getElementById(id).value = '0');
+      openModal('memberFormModal');
+    });
+    document.getElementById('saveMemberBtn').addEventListener('click', saveMember);
+    document.getElementById('membersGrid').addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-del-member]');
+      if (btn) deleteMember(btn.dataset.delMember);
+    });
+
+    // Member login
+    document.getElementById('memberLoginBtn').addEventListener('click', function() {
+      const pass = document.getElementById('memberPassInput').value.trim();
+      const found = loadMembers().find(m => m.password === pass);
+      if (!found) {
+        document.getElementById('memberError').textContent = 'Invalid member password';
+        return;
+      }
+      currentMember = found;
+      document.getElementById('memberError').textContent = '';
+      document.getElementById('memberPassInput').value = '';
+      document.getElementById('headerUser').textContent = found.name;
+      showMemberDash();
+    });
+    document.getElementById('memberPassInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('memberLoginBtn').click();
+    });
+    document.getElementById('btnMemberLogout').addEventListener('click', function() {
+      currentMember = null;
+      document.getElementById('headerUser').textContent = 'Club Member';
+      showSection('memberLogin');
+      toast('Logged out from member account');
+    });
+
+    // Chat
+    document.getElementById('chatSidebar').addEventListener('click', function(e) {
+      const el = e.target.closest('[data-chat-id]');
+      if (!el) return;
+      chatTarget = loadMembers().find(m => m.id === el.dataset.chatId);
+      if (!chatTarget) return;
+      document.getElementById('chatWith').textContent = chatTarget.name;
+      renderChatSidebar();
+      loadChatMessages();
+    });
+    document.getElementById('btnSendMsg').addEventListener('click', sendMessage);
+    document.getElementById('chatInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+    document.getElementById('chatFile').addEventListener('change', function(e) {
+      const f = e.target.files[0];
+      if (!f) { pendingFile = null; document.getElementById('attachPreview').textContent = ''; return; }
+      if (f.size > 1.2 * 1024 * 1024) {
+        toast('File too large (max ~1 MB)');
+        e.target.value = '';
+        return;
+      }
+      pendingFile = f;
+      document.getElementById('attachPreview').textContent = 'Attached: ' + f.name;
+    });
+    document.getElementById('btnCall').addEventListener('click', function() {
+      if (!chatTarget) { toast('Select a member to call'); return; }
+      toast('Calling ' + chatTarget.name + '... (Demo)');
+    });
+
+    // ===== ANNOUNCEMENTS =====
+    document.getElementById('btnOfficialAnnounce').addEventListener('click', function() {
+      document.getElementById('annPassInput').value = '';
+      document.getElementById('annError').textContent = '';
+      openModal('annGate');
+    });
+    document.getElementById('annEnterBtn').addEventListener('click', function() {
+      if (document.getElementById('annPassInput').value === PASSWORDS.announce) {
+        closeModal('annGate');
+        renderAnnManageList();
+        openModal('annManagePanel');
+      } else document.getElementById('annError').textContent = 'Wrong password';
+    });
+    document.getElementById('annPassInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('annEnterBtn').click();
+    });
+
+    document.getElementById('btnCreateAnn').addEventListener('click', function() {
+      document.getElementById('annTitle').value = '';
+      document.getElementById('annBody').value = '';
+      document.getElementById('annVisibility').value = 'all';
+      document.getElementById('annTargetPass').value = '';
+      document.getElementById('annTargetGroup').style.display = 'none';
+      openModal('annFormModal');
+    });
+    document.getElementById('annVisibility').addEventListener('change', function() {
+      document.getElementById('annTargetGroup').style.display =
+        this.value === 'private' ? 'block' : 'none';
+    });
+    document.getElementById('saveAnnBtn').addEventListener('click', saveAnnouncement);
+
+    document.getElementById('annManageList').addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-del-ann]');
+      if (!btn) return;
+      if (!confirm('Delete this announcement?')) return;
+      const list = loadAnnouncements().filter(a => a.id !== btn.dataset.delAnn);
+      saveAnnouncements(list);
+      renderAnnManageList();
+      toast('Announcement deleted');
+    });
+
+    document.getElementById('btnViewAnnouncements').addEventListener('click', function() {
+      viewAnnPass = currentMember ? currentMember.password : '';
+      document.getElementById('annViewPass').value = viewAnnPass;
+      renderAnnViewList();
+      openModal('annViewPanel');
+    });
+    document.getElementById('annViewApplyPass').addEventListener('click', function() {
+      viewAnnPass = document.getElementById('annViewPass').value.trim();
+      renderAnnViewList();
+      toast(viewAnnPass ? 'Showing public + private for this password' : 'Showing public only');
+    });
+  }
+
+  loadAll();
+  bindEvents();
+
+  if (loadMembers().length === 0) {
+    saveMembers([{
+      id: 'm_demo',
+      name: 'Dhyan',
+      post: 'Driver',
+      work: 'Drift Team',
+      amount: 5000,
+      penalties: 0,
+      charges: 200,
+      moneyGet: 4800,
+      password: 'FD.44.01.DHYAN',
+      note: 'Example member account'
+    }]);
+  }
+})();
+</script>
+</body>
+</html>
